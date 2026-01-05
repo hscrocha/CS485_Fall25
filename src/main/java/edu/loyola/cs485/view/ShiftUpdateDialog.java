@@ -1,29 +1,36 @@
 package edu.loyola.cs485.view;
-
-import edu.loyola.cs485.controller.ClientService;
+import edu.loyola.cs485.controller.ShiftService;
+import edu.loyola.cs485.model.entity.Shift;
 
 import javax.swing.*;
 import java.awt.event.*;
 
-public class ClientInfoDialog extends JDialog {
+
+public class ShiftUpdateDialog extends JDialog {
     private JPanel contentPane;
     private JButton buttonOK;
     private JButton buttonCancel;
+    private Shift temp = new Shift();
     private JTextField txtId;
-    private JTextField txtName;
-    private JTextField txtEmail;
-    private JTextField txtDob;
+    private JTextField txtStartShift;
+    private JTextField txtEndShift;
 
-    public ClientInfoDialog() {
+
+    public ShiftUpdateDialog() {
         setContentPane(contentPane);
         setModal(true);
         getRootPane().setDefaultButton(buttonCancel);
 
         buttonOK.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                onOK();
+                try {
+                    onOK();
+                } catch (Exception ex) {
+                    throw new RuntimeException(ex);
+                }
             }
         });
+
 
         buttonCancel.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
@@ -47,30 +54,39 @@ public class ClientInfoDialog extends JDialog {
         }, KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
     }
 
-    private void onOK() {
-        // add your code here
-        ClientService service = new ClientService();
-        String id = txtId.getText();
-        String name = txtName.getText();
-        String email = txtEmail.getText();
-        String dob = txtDob.getText();
+
+    private void onOK() throws Exception {
+        ShiftService service = new ShiftService();
+        String startShiftstr = txtStartShift.getText();
+        String endShiftstr = txtEndShift.getText();
+
+        service.configure(startShiftstr, endShiftstr,temp);
+
         try {
-            service.createClient(name,email,dob);
+            service.updateShift(temp);
             dispose();
         } catch (Exception e) {
             System.out.println(e.getMessage());
             JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+    // Setter for The Temp Shift object
+    void ShiftSet(Shift c) {
+        temp = c;
+    }
+
 
     private void onCancel() {
         dispose(); // dispose method from the superclass JDialog, closes the current dialog
     }
 
+
     public static void main(String[] args) {
-        ClientInfoDialog dialog = new ClientInfoDialog();
+        ShiftUpdateDialog dialog = new ShiftUpdateDialog();
         dialog.pack();
         dialog.setVisible(true);
         System.exit(0);
     }
 }
+
+
